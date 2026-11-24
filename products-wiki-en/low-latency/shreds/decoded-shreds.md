@@ -8,7 +8,7 @@ description: Get rid of raw shreds decoding overhead
 
 #### What is the Deshred Service?
 
-Raw shreds arrive in a huge stream of raw encoded UDP packets - turning them into usable transactions requires reconstruction, decoding, filtration and ALT resoultion on every client.
+Raw shreds arrive in a huge stream of raw encoded UDP packets - turning them into usable transactions requires reconstruction, decoding, filtration and ALT resolution on every client.
 
 Our **Decoded Shreds Service** does this work for you. Instead of receiving raw UDP shreds and doing the boilerplate work yourself, you receive **already decoded and filtered transactions**, streamed to you at the shreds speed.
 
@@ -24,15 +24,6 @@ Building your own deshred pipeline means handling:
 * Resolving Address Lookup Table addresses.
 
 Getting this wrong costs latency - sometimes more than you gain from receiving raw shreds early in the first place. The Deshred Service centralizes this work on infrastructure tuned for it, so clients get decoded transactions at the same speed (or faster) than a naive in-house implementation, without maintaining the reconstruction logic themselves.
-
-**Who this is for**
-
-Deshred Service is designed for:
-
-* MEV searchers who want transaction-level data without building shred parsing;
-* Market makers reacting to on-chain state changes;
-* Indexers and analytics platforms;
-* Teams already using Astralane Shreds who want a higher-level feed alongside or instead of raw shreds.
 
 ***
 
@@ -76,6 +67,23 @@ Yes, as they have different use cases. For example, with raw Shreds you can feed
 
 <summary>3. Which regions are supported?</summary>
 
-Currently Fra and NY, rise a discord ticket if you want more.&#x20;
+Please refer to [section](decoded-shreds.md#get-access) for colo details
 
 </details>
+
+<details open>
+
+<summary>4.Can i connect to several regions at once?</summary>
+
+Yes. One API key can connect to every region at the same time, with up to 4 connections on each endpoint. Connecting to more than one region also keeps the feed running if one region has network trouble.
+
+</details>
+
+<details open>
+
+<summary>5.Is there any discounts available on pricing?</summary>
+
+Discounts are processed via tip rebates for clients who pay for Shreds via ShredPay endpoints on a monthly basis.
+
+</details>
+

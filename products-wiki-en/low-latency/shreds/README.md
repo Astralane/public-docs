@@ -35,18 +35,6 @@ As a result:
 
 Even a few milliseconds here is material.
 
-#### Who this is for
-
-Astralane Shred Delivery is designed for:
-
-* MEV searchers
-* Market makers
-* High-frequency traders
-* Validator operators
-* Infrastructure providers
-
-If your strategy depends on reacting to state changes as early as possible, shred delivery is a must.
-
 #### **How Astralane Shreds work**
 
 Astralane provides **raw UDP shred streams** optimized for:
@@ -62,6 +50,8 @@ This allows clients to:
 * Receive shreds earlier in the propagation cycle
 * Reconstruct state faster
 * Reduce dependency on slower or congested peers
+
+
 
 ### Pricing & Tips Setup
 
@@ -89,6 +79,14 @@ Your tier controls how many&#x20;validator-direct shred sources you receive. A 
 You can check your current tier and 24h tips at [https://portal.astralane.io/shreds](https://portal.astralane.io/shreds)
 
 <figure><img src="../../.gitbook/assets/image (3).png" alt=""><figcaption></figcaption></figure>
+
+#### **There are two ways to pay for Shreds:**
+
+1. **Tip in your trades** (the main way): When a shred delivered from our relay is the reason you trade, add a tip to one of the [shred tip wallets](./#tipping-address) inside that transaction. Land it through any provider, then send a copy of the signed transaction, with the slot that triggered it, to [ShredPay](./#shredpay-endpoints). The tip is added to your credits once it's registered. This functionality has been provided for users who want to combine txn prioritization capabilities and shred payments into a **single unified payment.**
+2. Top up in the portal. On the [Shreds page](https://portal.astralane.io/postpack), choose Upgrade Shred Tier:
+   1. pay in SOL from a connected wallet, between 0.1 and 3 SOL per top-up, in steps of 0.1;
+   2. need more? Top up again;
+   3. credits go on the API key you top up once the payment lands, usually within a minute.
 
 #### Grace period & downgrades
 
@@ -129,14 +127,12 @@ Content-Type: application/json
 { "accepted": ["<your transaction signature>"] }
 ```
 
-You can land your transactions anywhere — Iris or any other provider. That part is entirely up to you.\
+You can land your transactions anywhere - Iris or any other provider. That part is entirely up to you.\
 
 
-{% hint style="info" icon="info" %}
-**Tier counting**: a tip only counts once a copy of that transaction is sent to **ShredPay** over HTTP. Landing it somewhere doesn't register it — not even through Astralane's own services.
+{% hint style="info" %}
+**No double-paying.** You don't pay Astralane twice. If you're already tipping \~0.5 SOL or more via Iris, that stays exactly the same - you just also send a **copy** of those tipped transactions to the ShredPay endpoint.
 {% endhint %}
-
-**No double-paying.** You don't pay Astralane twice. If you're already tipping \~0.5 SOL or more via Iris, that stays exactly the same — you just also send a **copy** of those tipped transactions to the ShredPay endpoint.
 
 #### How to set up tipping&#x20;
 
@@ -155,7 +151,7 @@ if astralane_shred_was_a_source_signal() {
 
 **View the example on** [**GitHub**](https://github.com/Astralane/shred-tools/tree/main/shreds-example)**.**
 
-#### Tipping Address
+#### Shred tip wallet addresses
 
 * ASTZHptaMgYVMX6DAocDr1vVXLran5PpfKfQtVTSWkfE
 * AStZiY6EE532nQBBogmvcWemc2bwg2kHuR4Jrd5Cqaq5
@@ -172,14 +168,25 @@ Send your [POST request](./#how-your-tips-get-counted) to the endpoint closest t
 Get your API key from the Astralane portal. Requests without a valid key are rejected.
 {% endhint %}
 
+
+
+### Paying for shreds and postpacks:
+
+Each streaming product - shreds and postpacks, has its own tip wallets and its own registration endpoint
+
+<table><thead><tr><th width="109.8984375">Feed</th><th width="141.88671875">Tip one of these wallets</th><th width="155.22265625">Then register the transaction with</th><th width="180.2578125">What the tip buys</th><th>Fallback</th></tr></thead><tbody><tr><td>Shreds</td><td>the shred tip wallets</td><td>ShredPay (/shred-pay)</td><td>Your shred tier, from your last 24 hours of tips</td><td>Buy 24 hours on a tier in the portal</td></tr><tr><td>Postpacks</td><td>the postpack tip wallets</td><td>PostpackPay (/postpack-pay)</td><td>Credits, at 10 per postpack delivered</td><td>Buy More Credits in the portal</td></tr></tbody></table>
+
+
+
 ### Get Access to the Shreds
 
 You can connect your shred stream directly through the [Astralane](https://astralane.io/) portal. If you run into any issues, open a support ticket in [Discord](https://discord.gg/2UfWGtUDtN), providing your desired region and destination `ip:port`.
 
 Currently supported regions:&#x20;
 
-* FRA (shred relay is on Fra2 Terraswitch and Cherry for co-location)
-* NY (shred relay is on Ewr2 Terraswitch for co-location)
+* FRA (shred relay is on FRA1 - Terraswitch and FRA2 - Cherry, for co-location)
+* AMS (shred relay is on AMS Terraswitch for co-location)
+* NY (shred relay is on EWR2 Terraswitch for co-location)
 
 ### Examples & Code
 
@@ -312,6 +319,8 @@ fn main() {
 }
 ```
 
+
+
 ### Latency monitor
 
 Measure and compare end-to-end latency of your shred feed against gRPC endpoints – see who sees each transaction first.
@@ -323,6 +332,8 @@ fn main() {
 Output: a live TUI with real-time counters and a zip archive with raw CSVs and summary tables for offline analysis.\
 \
 View source on [GitHub](https://github.com/Astralane/shreds-monitor).
+
+
 
 ### FAQ&#x20;
 
@@ -338,7 +349,7 @@ Tiers determine how many validator-direct shred sources you receive: higher tier
 
 <summary>2. Which regions do you operate in?</summary>
 
-We operate out of two regions: Frankfurt at Fra2, Terraswitch DC and New York at Ewr2.
+Please refer to [section](./#get-access-to-the-shreds) for colo details.
 
 </details>
 
@@ -381,5 +392,13 @@ Pay only for what you use - no monthly fee. Your tier is set by your trailing-24
 Add the tip instruction only when an Astralane shred was the signal for a trade — so you pay strictly where it gave you an edge.\
 \
 **Coming soon:** the tip will attach to the closing leg of your trade, so you pay only at execution.
+
+</details>
+
+<details>
+
+<summary>8.Is there any discounts available on pricing?</summary>
+
+Discounts are processed via tip rebates for clients who pay for Shreds via ShredPay endpoints on a monthly basis.
 
 </details>
