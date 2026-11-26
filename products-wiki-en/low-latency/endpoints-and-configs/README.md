@@ -7,9 +7,19 @@ icon: wrench
 
 ## Endpoints
 
+#### Use an IPv4 endpoint
+
+Replace the hostname with the endpoint's IPv4 address. Keep `/iris?api-key=xxxx` after the address.
+
+```
+http://185.191.117.97/iris?api-key=YOUR_API_KEY
+```
+
+For example, replace `fr.gateway.astralane.io` with `185.191.117.97`. Replace `YOUR_API_KEY` with your assigned API key.
+
 {% tabs %}
 {% tab title="Iris" %}
-**Transaction Sending Endpoints**:&#x20;
+**Transaction Sending Endpoints**:
 
 * Global Edge Endpoint : [https://edge.astralane.io/iris?api-key=xxxx](https://edge.astralane.io/iris?api-key=xxxx)
 * Frankfurt (Recommended): [<mark style="color:blue;">http://fr.gateway.astralane.io/iris?api-key=xxxx</mark>](https://fr.gateway.astralane.io/iris?api-key=xxx)
@@ -29,11 +39,13 @@ icon: wrench
 * Limburg: [http://lim.gateway.astralane.io/iris?api-key=xxxx](http://lim.gateway.astralane.io/iris?api-key=xxxx)
   * IPv4 : 162.19.222.232
 * Singapore: [http://sg.gateway.astralane.io/iris?api-key=xxxx](http://sg.gateway.astralane.io/iris?api-key=xxxx)
-  * IPv4 : 67.209.54.176&#x20;
+  * IPv4 : 67.209.54.176
 * Lithuania: [http://lit.gateway.astralane.io/iris?api-key=xxxx](http://lit.gateway.astralane.io/iris?api-key=xxxx)
   * IPv4 : 84.32.97.47
-* London: [http://lon.gateway.astralane.io/iris?api-key=xxxx](http://lon.gateway.astralane.io/iris?api-key=xxxx)
+* London: [http://lon.gateway.astralane.io/iris?api-key=xxxx](http://lit.gateway.astralane.io/iris?api-key=xxxx)
   * IPv4 : 63.254.168.71
+* Ashburn : [http://ash2.gateway.astralane.io/iris?api-key=xxxx](http://ash2.gateway.astralane.io/iris?api-key=YOUR_KEY)
+  * IPv4 : 208.91.105.199
 
 {% hint style="info" %}
 - Its recommended to broadcast your txns to both global edge endpoint as well as to the closest endpoint for optimal performance.
@@ -43,16 +55,16 @@ icon: wrench
 
 **Available calls:**
 
-* _sendTransaction_&#x20;
+* _sendTransaction_
 * _sendBundle_
+* _SendQuic_
 * _sendIdeal_
 * _getNonce_
-* _sendPaladin_
 * _getHealth_
 
-**Tipping Address**:&#x20;
+**Tipping Address**:
 
-* astrazznxsGUhWShqgNtAdfrzP2G83DzcWVJDxwV9bF&#x20;
+* astrazznxsGUhWShqgNtAdfrzP2G83DzcWVJDxwV9bF
 * astra4uejePWneqNaJKuFFA8oonqCE1sqF6b45kDMZm
 * astra9xWY93QyfG6yM8zwsKsRodscjQ2uU2HKNL5prk
 * astraRVUuTHjpwEVvNBeQEgwYx9w9CFyfxjYoobCZhL
@@ -61,7 +73,7 @@ icon: wrench
 * astraZW5GLFefxNPAatceHhYjfA1ciq9gvfEg2S47xk
 * astrawVNP4xDBKT7rAdxrLYiTSTdqtUr63fSMduivXK
 
-Recently Added:&#x20;
+Recently Added:
 
 * AstrA1ejL4UeXC2SBP4cpeEmtcFPZVLxx3XGKXyCW6to
 * AsTra79FET4aCKWspPqeSFvjJNyp96SvAnrmyAxqg5b7
@@ -82,7 +94,7 @@ Recently Added:&#x20;
 {% endtabs %}
 
 {% hint style="info" %}
-Please create an account to our [user portal](https://portal.astralane.io/)  to get access to API keys for our transaction landing service and create a ticket in [our discord](https://discord.gg/2UfWGtUDtN) server.
+Please create an account to our [user portal](https://portal.astralane.io/) to get access to API keys for our transaction landing service and create a ticket in [our discord](https://discord.gg/2UfWGtUDtN) server.
 
 During on-boarding you will be provided an API key for using the above services and rate limits will be applied according to flexible pricing plans. For custom setups for colocation and hop optimization setups, create a ticket on our discord server.
 {% endhint %}

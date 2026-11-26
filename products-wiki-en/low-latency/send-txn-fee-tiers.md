@@ -54,7 +54,7 @@ After the grace period ends, if your volume still does not qualify for VIP 2, yo
 
 <summary>How do i get access to sendBundle?</summary>
 
-Available from VIP 1, 2 and 3 only. This feature is available for all users at different TPS according to their current\*\* tier.
+Not available in the Free tier. This feature is available only for VIP tier users at different TPS according to the current tier.
 
 </details>
 
