@@ -23,7 +23,7 @@
 * [Data Streams](low-latency/data-streams.md)
 * [Postpacks](low-latency/postpacks.md)
 
-## Gravity Block Exchange (GBX)
+## <i class="fa-snowflake">:snowflake:</i> Gravity Block Exchange (GBX)
 
 * [Submit Bundles](gravity-block-exchange-gbx/submit-bundles.md)
 

@@ -139,6 +139,10 @@ If your operation depends on atomic txn execution then use our sendBundle endpoi
 
 Send up to **4 transactions** in a single atomic bundle. These transactions are executed **sequentially** , ensuring precision and reliability. If any transaction fails, the entire bundle is reverted - guaranteeing consistency and eliminating partial failures.&#x20;
 
+{% hint style="info" %}
+Please note you can also send upto **5 transactions** in a bundle if you include a SOL transfer to one of the [Jito tip wallets](https://docs.jito.wtf/lowlatencytxnsend/#gettipaccounts) in one of your txns in the bundle. The Jito tip transfer is directly used for prioritizing your txn during the scheduling window.
+{% endhint %}
+
 #### Bundle Usage Guidelines
 
 Please use `sendBundle` only when you need atomic execution of multiple transactions.
@@ -341,7 +345,7 @@ List of signatures for your transaction&#x20;
 ```
 
 {% hint style="info" %}
-Note: MAX\_TRANSACTIONS\_IN\_BUNDLE = 4
+NOTE: MAX\_TRANSACTIONS\_IN\_BUNDLE = 5
 {% endhint %}
 
 _For enhanced MEV Protection on bundles use any valid Solana public key starting with `jitodontfront` and `dontbund1e`. Txns containing these instruction will be rejected by Jito/Harmonic block engines unless its at index zero._&#x20;
