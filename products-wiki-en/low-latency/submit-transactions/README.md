@@ -31,7 +31,7 @@ https://fr.gateway.astralane.io/iris?api-key=APIKEY&mev-protect=true
 
 #### JSON-RPC params
 
-<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false.</td></tr></tbody></table>
+<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false.</td></tr><tr><td>Credit Tip</td><td>u64</td><td>Optional, tip in lamports paid from your API key's credit instead of an in-txn tip. See <a href="#credit-tip">Credit tip</a>.</td></tr></tbody></table>
 
 Example :&#x20;
 
@@ -39,7 +39,8 @@ Example :&#x20;
 "params" : [                     // params is an array
     <encoded_transaction>,
     <Transaction Configuration>,
-    <mevProtect true/false>
+    <mevProtect true/false>,
+    <credit tip in lamports>     // optional
 ]
 ```
 
@@ -130,6 +131,61 @@ fn send_tx_tipped(
 {% hint style="info" %}
 Please do note that the sendTransaction endpoint supports **max\_retries** feature which is useful for traders which don't want our staked nodes to retry their txns. Reach out to us for more info on ideal use cases.
 {% endhint %}
+
+### Credit tip
+
+{% hint style="info" %}
+Credit is currently limited to invited users. Please create a ticket on Discord or contact us via Telegram to request access or to top up your credit.
+{% endhint %}
+
+Instead of adding a tip instruction, you can pass a `tip` (in lamports) with the request. The tip is paid from your API key's prepaid credit balance, so the transaction needs no transfer to [Astralane's tip wallets](../endpoints-and-configs/).
+
+* You are charged only when the transaction lands successfully. Failed or unlanded transactions are not charged.
+* Credit sends are accepted only while your balance covers the tip. Sends in flight can take the balance below zero, after which credit sends are rejected until you top up.
+* A single credit tip cannot exceed your API key's max credit tip (1 SOL unless agreed otherwise).
+* The transaction must not also contain a transfer to Astralane's tip wallets.
+* Omitting `tip` makes it a normal send, which must pay the minimum tip in-txn.
+* `sendGhostTransaction` is **deprecated** and will be removed in a future release. It is still accepted for now as an alias of `sendTransaction` with a `tip`; please switch to `sendTransaction` with a `tip`.
+
+| Endpoint | How to pass the tip |
+| -------- | ------------------- |
+| `/iris` (JSON-RPC) | 4th param of `sendTransaction` |
+| `/iris2` ([plain text](send-in-plain-text.md)) | `&method=sendTransaction&tip=1000000` URI param |
+| `/irisb` ([binary](send-in-binary.md)) | `&method=sendTransaction&tip=1000000` URI param |
+| [QUIC](quic-transaction-submission.md) | Send to the credit QUIC listener (`:6000`, not the standard `:7000`). Each frame is the tip as an 8-byte little-endian `u64` followed by the serialized transaction. Fire-and-forget: rejected frames are dropped |
+
+Example Request JSON :&#x20;
+
+```json
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "method": "sendTransaction",
+  "params": [
+    "base64_encoded_txn1",
+    { "encoding": "base64", "skipPreflight": true },
+    { "mevProtect": false },
+    1000000
+  ]
+}
+```
+
+QUIC frame (Rust):
+
+```rust
+let client = AstralaneQuicClient::connect("host:6000", api_key).await?;
+let mut frame = tip.to_le_bytes().to_vec();
+frame.extend_from_slice(&bincode::serialize(&tx)?);
+client.send_transaction(&frame).await?;
+```
+
+Credit errors (JSON-RPC returns `Invalid Request: <reason>`, `/iris2` and `/irisb` return `400` with `{"error": "<reason>"}`):
+
+| Condition | Reason |
+| --------- | ------ |
+| Transaction contains a tip transfer to Astralane's tip wallets | `credit transaction must not embed a tip transfer to the tip account; pass the tip as a param` |
+| Credit balance does not cover the tip | `not enough credit for this tip on this api key (top-up required)` |
+| Tip above your API key's max credit tip | `credit tip <tip> exceeds this api key's max credit tip of <max> lamports` |
 
 ***
 
@@ -351,6 +407,49 @@ NOTE: MAX\_TRANSACTIONS\_IN\_BUNDLE = 5
 _For enhanced MEV Protection on bundles use any valid Solana public key starting with `jitodontfront` and `dontbund1e`. Txns containing these instruction will be rejected by Jito/Harmonic block engines unless its at index zero._&#x20;
 
 _Read more about it here:_ [_Jito_](https://docs.jito.wtf/lowlatencytxnsend/#sandwich-mitigation)_,_ [_Harmonic_](https://docs.harmonic.gg/searchers/bundle-control-accounts)&#x20;
+
+### Credit tip for bundles
+
+`sendBundle` also accepts a [credit tip](#credit-tip): pass a `tip` (in lamports) and it is paid from your API key's credit balance instead of an in-txn tip. The same balance and max-tip rules apply.
+
+* The tip covers the whole bundle and is charged once, only if the bundle lands successfully.
+* No transaction in the bundle may contain a transfer to Astralane's tip wallets. A transfer to a Jito tip wallet is allowed.
+* Up to **4 transactions**, since one slot is reserved for our tip transaction. Up to **5 transactions** if the bundle includes a SOL transfer to one of the [Jito tip wallets](https://docs.jito.wtf/lowlatencytxnsend/#gettipaccounts).
+
+| Endpoint | How to pass the tip |
+| -------- | ------------------- |
+| `/iris` (JSON-RPC) | 3rd param of `sendBundle`, after the bundle configuration |
+| `/irisb` ([binary](send-in-binary.md)) | `&method=sendBundle&tip=1000000` URI param, with `&revert-protection=true` optional. The body uses the same length-prefixed format as [sendBatch](send-in-binary.md#send-batch) |
+
+Example Request JSON :&#x20;
+
+```json
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "method": "sendBundle",
+  "params": [
+    ["base64_encoded_txn1", "base64_encoded_txn2"],
+    { "revertProtection": false },
+    1000000
+  ]
+}
+```
+
+Binary example:
+
+```shellscript
+curl --location 'https://lim.gateway.astralane.io/irisb?api-key=APIKEY&method=sendBundle&tip=1000000' \
+--header 'Content-Type: application/octet-stream' \
+--data-binary @bundle.bin
+```
+
+Credit bundle errors, in addition to the [credit tip errors](#credit-tip):
+
+| Condition | Reason |
+| --------- | ------ |
+| A transaction contains a tip transfer to Astralane's tip wallets | ``a bundle with a `tip` param must not embed a tip transfer to the tip account`` |
+| More than 4 transactions without a Jito tip | `bundle must contain at most 4 transactions; one slot is reserved for the tip transaction` |
 
 ***
 
