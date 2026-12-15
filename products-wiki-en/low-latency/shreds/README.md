@@ -184,7 +184,7 @@ You can connect your shred stream directly through the [Astralane](https://astra
 
 Currently supported regions:&#x20;
 
-* FRA (shred relay is on FRA2 - Teraswitch and FRA2 - Cherry, for co-location)
+* FRA (shred relay is on FRA2 - Teraswitch and FRA3 - Cherry, for co-location)
 * AMS (shred relay is on AMS3 Teraswitch for co-location)
 * NY (shred relay is on EWR2 Teraswitch for co-location)
 * Tokyo (shred relay is on TYO1 Teraswitch for co-location)
