@@ -35,9 +35,20 @@ The GBX SearcherService.SendBundle gRPC and authentication flow are backwards co
 
 ### Tipping <a href="#tipping" id="tipping"></a>
 
-For prioritization on Gravity block exchange slots, pay simply in priority fees on transactions, transfers to a designated tip accounts are not required.
+For prioritization on Gravity block exchange slots, pay simply in priority fees on transactions, transfers to a designated tip accounts are not required for bundles of up to 5 transactions (see [Bundle size](#bundle-size) for larger bundles).
 
 Minimum priority fee of 5000 lamports. Higher fees will result in higher priority.
+
+#### Bundle size
+
+A bundle can contain up to **10 transactions**.
+
+* Bundles of **1–5 transactions** follow the rules above.
+* Bundles of **6–10 transactions** must also tip at least **0.1 SOL** (100,000,000 lamports) in total to the [Bifrost tip accounts](send-jumbo-bundle.md#gbx-builder-tip-accounts). The tip can be split across transactions and accounts.
+  * Only plain SOL transfers count, and only in transactions that are not listed in `dropping_indices`.
+  * The Bifrost tip account must be in the transaction's static account keys, not loaded from an address lookup table.
+  * Transfers to Titan Builder tip accounts do not count towards the 0.1 SOL.
+* Empty bundles and bundles over 10 transactions are rejected.
 
 For oracle updates reach out to us on [discord](https://discord.gg/t8anFGy8nN) for custom submission methods with lower limits.
 
