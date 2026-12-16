@@ -25,6 +25,7 @@
 ## <i class="fa-snowflake">:snowflake:</i> Gravity Block Exchange (GBX)
 
 * [Submit Bundles](gravity-block-exchange-gbx/submit-bundles.md)
+* [Send Jumbo Bundle](gravity-block-exchange-gbx/send-jumbo-bundle.md)
 
 ***
 
