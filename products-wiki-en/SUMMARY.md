@@ -33,6 +33,10 @@
 
 ## Mandarin Docs
 
+```yaml
+hidden: true
+```
+
 * [🌌 欢迎来到 Astralane](mandarin-docs/huan-ying-lai-dao-astralane/README.md)
   * [低延迟快速入门](mandarin-docs/huan-ying-lai-dao-astralane/di-yan-chi-kuai-su-ru-men.md)
   * [🚅 端点和配置](mandarin-docs/huan-ying-lai-dao-astralane/duan-dian-he-pei-zhi.md)

@@ -28,7 +28,7 @@ Use our example client lib to get started: [https://github.com/Astralane/postpac
 {% hint style="info" %}
 Turn on postpacks on the [Postpacks page](https://portal.astralane.io/postpack) of the portal, with Enable Postpacks. No ticket is needed.
 
-Postpacks cover slots led by validators connected to our Postpack relays. See which validators are connected, with their region and stake, on the [Postpacks page](https://portal.astralane.io/postpack) of the portal.
+Postpacks cover slots led by validators connected to our Postpack relays. [Gravity Block Exchange (GBX)](https://gravityblocks.xyz/) is one of the sources: for GBX leaders, post-packs come straight from the leader's GBX connector. See which validators are connected, with their region and stake, on the [Postpacks page](https://portal.astralane.io/postpack) of the portal.
 {% endhint %}
 
 
