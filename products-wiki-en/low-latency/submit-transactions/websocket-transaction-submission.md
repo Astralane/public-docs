@@ -12,13 +12,14 @@ Astralane's WebSocket endpoint provides a fast, browser-native path for submitti
 
 ### Available Paths
 
-<table><thead><tr><th width="280.58203125">Path</th><th>Description</th></tr></thead><tbody><tr><td><code>/iris</code></td><td>Standard transaction submission</td></tr><tr><td><code>/mev-protect</code></td><td>MEV-protected transaction submission</td></tr></tbody></table>
+<table><thead><tr><th width="280.58203125">Path</th><th>Description</th></tr></thead><tbody><tr><td><code>/iris</code></td><td>Standard transaction submission</td></tr><tr><td><code>/mev-protect</code></td><td>MEV-protected transaction submission</td></tr><tr><td><code>/mev-protect-v2</code></td><td><a href="README.md#mev-protect-v2">MEV protect v2</a> transaction submission</td></tr></tbody></table>
 
 Example URLs:
 
 ```
 wss://fr.gateway.astralane.io:5500/iris?api_key=your-api-key
 wss://fr.gateway.astralane.io:5500/mev-protect?api_key=your-api-key
+wss://fr.gateway.astralane.io:5500/mev-protect-v2?api_key=your-api-key
 ```
 
 ### HTTP/JSON-RPC vs WebSocket
@@ -154,4 +155,4 @@ If you're using a library that does **not** auto-respond to pings, you must manu
 
 The server may close your connection for these reasons:
 
-<table><thead><tr><th width="196.39453125">Reason</th><th>When It Happens</th></tr></thead><tbody><tr><td>Missing API key</td><td>No <code>api_key</code> query parameter in the URL</td></tr><tr><td>Unknown API key</td><td>API key not recognized or inactive</td></tr><tr><td>Connection limit</td><td>Too many connections for this API key or IP</td></tr><tr><td>Pong timeout</td><td>Client stopped responding to ping frames (dead connection)</td></tr><tr><td>Idle timeout</td><td>No transaction sent within the idle timeout window</td></tr><tr><td>Unknown path</td><td>Requested path is not <code>/iris</code> or <code>/mev-protect</code> (rejected during handshake with 404)</td></tr></tbody></table>
+<table><thead><tr><th width="196.39453125">Reason</th><th>When It Happens</th></tr></thead><tbody><tr><td>Missing API key</td><td>No <code>api_key</code> query parameter in the URL</td></tr><tr><td>Unknown API key</td><td>API key not recognized or inactive</td></tr><tr><td>Connection limit</td><td>Too many connections for this API key or IP</td></tr><tr><td>Pong timeout</td><td>Client stopped responding to ping frames (dead connection)</td></tr><tr><td>Idle timeout</td><td>No transaction sent within the idle timeout window</td></tr><tr><td>Unknown path</td><td>Requested path is not <code>/iris</code>, <code>/mev-protect</code> or <code>/mev-protect-v2</code> (rejected during handshake with 404)</td></tr></tbody></table>
