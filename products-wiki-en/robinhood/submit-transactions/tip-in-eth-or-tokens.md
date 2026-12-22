@@ -45,7 +45,7 @@ All three supported stablecoins use **6 decimals**, and 1 token unit (`1,000,000
 
 ### Code Examples
 
-When sending a trade followed by a tip (or a tip followed by a trade), use [`eth_sendBatch`](https://github.com/Astralane/evm-tx-router/blob/fix/main-eira-fastpath/docs/submit-transactions/README.md#eth_sendbatch) so both transactions are validated together and delivered to the sequencer in order.
+When sending a trade followed by a tip (or a tip followed by a trade), use `eth_sendBatch` so both transactions are validated together and delivered to the sequencer in order.
 
 {% tabs %}
 {% tab title="Typescript" %}

@@ -110,8 +110,6 @@ If your API key policy uses direct tipping or you want to route through reserved
 1. USDC: 0x80e0e24718dbFcad49ECAA6F1e6C89A190586cA8 (6 decimals)
 2. USDT: 0xE246BC49b0598d7Cd9f0eAD48B885034f1254380 (6 decimals)
 3. USDG 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (6 decimals)
-
-See [Tip in ETH or Tokens](https://github.com/Astralane/evm-tx-router/blob/fix/main-eira-fastpath/docs/submit-transactions/tip-in-eth-or-tokens.md) for encoding rules.
 {% endtab %}
 
 {% tab title="Fixed Payment on Portal" %}

@@ -21,7 +21,7 @@ Astralane's JSON-RPC gateway at `https://az2.robinhood.astralane.io` is a drop-i
 ### `eth_sendRawTransaction`
 
 {% hint style="info" %}
-For the lowest payload overhead on single transactions, you can also use [Send in Plain Text](https://github.com/Astralane/evm-tx-router/blob/fix/main-eira-fastpath/docs/submit-transactions/send-in-plain-text.md) (`POST /v1/sendRawTransaction`).
+For the lowest payload overhead on single transactions, you can also use [Send in Plain Text](send-in-plain-text.md) (`POST /v1/sendRawTransaction`).
 {% endhint %}
 
 Submits one `0x`-prefixed signed transaction (Legacy, EIP-2930, or EIP-1559) through Astralane's latency-ranked sequencer lanes.
