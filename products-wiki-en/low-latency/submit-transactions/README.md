@@ -21,7 +21,7 @@ Just insert the URL where you would place a RPC URL and send your txns how you s
 
 #### URI Params
 
-<table><thead><tr><th width="171">Param</th><th width="120">Type</th><th>Description</th></tr></thead><tbody><tr><td><code>api-key</code></td><td>String</td><td><strong>Mandatory</strong>, to set api key for authentication</td></tr><tr><td><code>mev-protect</code></td><td>Boolean</td><td><strong>Optional</strong>, To set mev protect, default is <code>false</code></td></tr><tr><td><code>swqos-only</code></td><td>Boolean</td><td><strong>Optional</strong>, if set <code>true</code> , txn will be only sent via swqos, default is <code>false</code></td></tr></tbody></table>
+<table><thead><tr><th width="171">Param</th><th width="120">Type</th><th>Description</th></tr></thead><tbody><tr><td><code>api-key</code></td><td>String</td><td><strong>Mandatory</strong>, to set api key for authentication</td></tr><tr><td><code>mev-protect</code></td><td>Boolean</td><td><strong>Optional</strong>, To set mev protect, default is <code>false</code></td></tr><tr><td><code>mev-protect-v2</code></td><td>Boolean</td><td><strong>Optional</strong>, To set <a href="./#mev-protect-v2">mev protect v2</a>, default is <code>false</code></td></tr><tr><td><code>swqos-only</code></td><td>Boolean</td><td><strong>Optional</strong>, if set <code>true</code> , txn will be only sent via swqos, default is <code>false</code></td></tr></tbody></table>
 
 Example :
 
@@ -31,7 +31,7 @@ https://fr.gateway.astralane.io/iris?api-key=APIKEY&mev-protect=true
 
 #### JSON-RPC params
 
-<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false.</td></tr><tr><td>Credit Tip</td><td>u64</td><td>Optional, tip in lamports paid from your API key's credit instead of an in-txn tip. See <a href="./#credit-tip">Credit tip</a>.</td></tr></tbody></table>
+<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false. Add <code>mevProtectV2: true</code> in the same object for <a href="./#mev-protect-v2">mev protect v2</a>.</td></tr><tr><td>Credit Tip</td><td>u64</td><td>Optional, tip in lamports paid from your API key's credit instead of an in-txn tip. See <a href="./#credit-tip">Credit tip</a>.</td></tr></tbody></table>
 
 Example :
 
@@ -132,6 +132,40 @@ fn send_tx_tipped(
 Please do note that the sendTransaction endpoint supports **max\_retries** feature which is useful for traders which don't want our staked nodes to retry their txns. Reach out to us for more info on ideal use cases.
 {% endhint %}
 
+### MEV protect v2
+
+`mevProtectV2` keeps every protection of `mevProtect`, and also sends each transaction on **one path only**. With `mevProtect`, protected transactions are still sent via both block engines and SWQoS.
+
+* If at least one block engine accepts the transaction (its tip clears that block engine's minimum), it is sent only via block engines.
+* Otherwise it is sent only via SWQoS. It is never sent via both.
+* Setting `mevProtectV2` implies `mevProtect`.
+* Not supported on `sendMevBundle`, `sendIdeal` and the Bifrost methods (same as `mevProtect`).
+
+| Endpoint | How to enable |
+| -------- | ------------- |
+| `/iris` (JSON-RPC) `sendTransaction` | `{ "mevProtectV2": true }` as the 3rd param (same object as `mevProtect`), or header `mev-protect-v2: true` |
+| `/iris` (JSON-RPC) `sendBundle`, `sendBatch` | `"mevProtectV2": true` in the configuration object, or header `mev-protect-v2: true` |
+| `/iris2` ([plain text](send-in-plain-text.md)), `/irisb` ([binary](send-in-binary.md)) | `&mev-protect-v2=true` URI param |
+| [WebSocket](websocket-transaction-submission.md) | Connect to the `/mev-protect-v2` path |
+| [QUIC](quic-transaction-submission.md) | Send to the MEV protect v2 QUIC port (`:9100`) |
+
+Any gateway URL also accepts `?mev-protect-v2=true`.
+
+Example Request JSON :&#x20;
+
+```json
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "method": "sendTransaction",
+  "params": [
+    "base64_encoded_txn1",
+    { "encoding": "base64", "skipPreflight": true },
+    { "mevProtectV2": true }
+  ]
+}
+```
+
 ### Credit tip (Offchain tip priority)
 
 {% hint style="info" %}
@@ -207,7 +241,8 @@ Please use `sendBundle` only when you need atomic execution of multiple transact
 * We do not recommend using `sendBundle` for a single transaction. For single transactions, please use `sendTransaction` instead. If you are using sendBundle method for low CU orders then kindly make sure to maintain a healthy landing rate and healthy amount of astralane tips. Reach out on discord for reccomended setups.
 
 <table><thead><tr><th width="148.12890625">Parameter</th><th width="76.72265625">Type</th><th>Description</th></tr></thead><tbody><tr><td><pre><code>revertProtection
-</code></pre></td><td>Boolean</td><td>Optional, If a bundle only has 1 txn with this parameter as <code>false</code>, then it will also sent via <code>sentTransaction</code> pipeline. Default is <code>false</code> When enabled doesnt send txns via normal TPU pathway and only uses private bundle pathways</td></tr></tbody></table>
+</code></pre></td><td>Boolean</td><td>Optional, If a bundle only has 1 txn with this parameter as <code>false</code>, then it will also sent via <code>sentTransaction</code> pipeline. Default is <code>false</code> When enabled doesnt send txns via normal TPU pathway and only uses private bundle pathways</td></tr><tr><td><pre><code>mevProtectV2
+</code></pre></td><td>Boolean</td><td>Optional, see <a href="./#mev-protect-v2">mev protect v2</a>. A bundle is only sent via block engines, so on a bundle it applies the same protections as <code>mevProtect</code>. A single txn bundle without <code>revertProtection</code> is treated as a transaction and takes one path. Default is <code>false</code></td></tr></tbody></table>
 
 {% tabs %}
 {% tab title="Rust" %}
@@ -752,7 +787,7 @@ Submits a batch of serialized transactions for processing. Returns the transacti
 
 **Configuration Object**
 
-<table><thead><tr><th width="119">Field</th><th width="102">Type</th><th width="107">Default</th><th>Description</th></tr></thead><tbody><tr><td><code>mevProtect</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables MEV protection for all transactions in the batch.</td></tr></tbody></table>
+<table><thead><tr><th width="119">Field</th><th width="102">Type</th><th width="107">Default</th><th>Description</th></tr></thead><tbody><tr><td><code>mevProtect</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables MEV protection for all transactions in the batch.</td></tr><tr><td><code>mevProtectV2</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables <a href="./#mev-protect-v2">MEV protection v2</a> for all transactions in the batch.</td></tr></tbody></table>
 
 ### Response
 
@@ -811,6 +846,8 @@ console.log(result);
 interface SendBatchOptions {
   /** When `true`, enables MEV protection for all transactions in the batch. @default false */
   mevProtect?: boolean;
+  /** When `true`, enables MEV protection v2 for all transactions in the batch. @default false */
+  mevProtectV2?: boolean;
 }
 
 interface JsonRpcResponse<T> {
