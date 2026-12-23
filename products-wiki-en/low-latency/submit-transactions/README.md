@@ -5,7 +5,7 @@ icon: paper-plane
 
 # Submit Transactions
 
-Astralane provides a multitude of options for your needs, here are some of RPC methods we offer for Transaction sending.&#x20;
+Astralane provides a multitude of options for your needs, here are some of RPC methods we offer for Transaction sending.
 
 ***
 
@@ -21,9 +21,9 @@ Just insert the URL where you would place a RPC URL and send your txns how you s
 
 #### URI Params
 
-<table><thead><tr><th width="171">Param</th><th width="120">Type</th><th>Description</th></tr></thead><tbody><tr><td><code>api-key</code></td><td>String</td><td><strong>Mandatory</strong>, to set api key for authentication</td></tr><tr><td><code>mev-protect</code></td><td>Boolean</td><td><strong>Optional</strong>, To set mev protect, default is <code>false</code></td></tr><tr><td><code>mev-protect-v2</code></td><td>Boolean</td><td><strong>Optional</strong>, To set <a href="#mev-protect-v2">mev protect v2</a>, default is <code>false</code></td></tr><tr><td><code>swqos-only</code></td><td>Boolean</td><td><strong>Optional</strong>, if set <code>true</code> , txn will be only sent via swqos, default is <code>false</code></td></tr></tbody></table>
+<table><thead><tr><th width="171">Param</th><th width="120">Type</th><th>Description</th></tr></thead><tbody><tr><td><code>api-key</code></td><td>String</td><td><strong>Mandatory</strong>, to set api key for authentication</td></tr><tr><td><code>mev-protect</code></td><td>Boolean</td><td><strong>Optional</strong>, To set mev protect, default is <code>false</code></td></tr><tr><td><code>mev-protect-v2</code></td><td>Boolean</td><td><strong>Optional</strong>, To set <a href="./#mev-protect-v2">mev protect v2</a>, default is <code>false</code></td></tr><tr><td><code>swqos-only</code></td><td>Boolean</td><td><strong>Optional</strong>, if set <code>true</code> , txn will be only sent via swqos, default is <code>false</code></td></tr></tbody></table>
 
-Example :&#x20;
+Example :
 
 ```
 https://fr.gateway.astralane.io/iris?api-key=APIKEY&mev-protect=true
@@ -31,9 +31,9 @@ https://fr.gateway.astralane.io/iris?api-key=APIKEY&mev-protect=true
 
 #### JSON-RPC params
 
-<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false. Add <code>mevProtectV2: true</code> in the same object for <a href="#mev-protect-v2">mev protect v2</a>.</td></tr><tr><td>Credit Tip</td><td>u64</td><td>Optional, tip in lamports paid from your API key's credit instead of an in-txn tip. See <a href="#credit-tip">Credit tip</a>.</td></tr></tbody></table>
+<table><thead><tr><th width="231">Parameter</th><th width="138">Type</th><th>Description</th></tr></thead><tbody><tr><td>Encoded Transaction</td><td>String</td><td>A base64 encoded transaction.</td></tr><tr><td>Transaction Configuration</td><td>JSON Object</td><td>Its recommended to put<br>- <code>encoding</code> as <code>base64</code><br>- <code>skipPreflight</code> as <code>true</code></td></tr><tr><td>MeV Protect</td><td>JSON Object</td><td>Optional, setting it true will enable mev protect, Default is false. Add <code>mevProtectV2: true</code> in the same object for <a href="./#mev-protect-v2">mev protect v2</a>.</td></tr><tr><td>Credit Tip</td><td>u64</td><td>Optional, tip in lamports paid from your API key's credit instead of an in-txn tip. See <a href="./#credit-tip">Credit tip</a>.</td></tr></tbody></table>
 
-Example :&#x20;
+Example :
 
 ```
 "params" : [                     // params is an array
@@ -44,7 +44,7 @@ Example :&#x20;
 ]
 ```
 
-Example Request JSON :&#x20;
+Example Request JSON :
 
 ```
 {
@@ -87,8 +87,8 @@ Example Error Response JSON :
 
 {% tabs %}
 {% tab title="Rust" %}
-<pre class="language-rust"><code class="lang-rust"><strong>
-</strong>const TIP: Pubkey = pubkey!("astra4uejePWneqNaJKuFFA8oonqCE1sqF6b45kDMZm"); // Use tip wallet depending on region of access
+<pre class="language-rust"><code class="lang-rust">
+const TIP: Pubkey = pubkey!("astra4uejePWneqNaJKuFFA8oonqCE1sqF6b45kDMZm"); // Use tip wallet depending on region of access
 const MIN_TIP_AMOUNT: u64 = 1000000; // added for spam prevention
 
 fn send_tx_tipped(
@@ -166,7 +166,7 @@ Example Request JSON :&#x20;
 }
 ```
 
-### Credit tip
+### Credit tip (Offchain tip priority)
 
 {% hint style="info" %}
 Credit is currently limited to invited users. Please create a ticket on Discord or contact us via Telegram to request access or to top up your credit.
@@ -181,14 +181,14 @@ Instead of adding a tip instruction, you can pass a `tip` (in lamports) with the
 * Omitting `tip` makes it a normal send, which must pay the minimum tip in-txn.
 * `sendGhostTransaction` is **deprecated** and will be removed in a future release. It is still accepted for now as an alias of `sendTransaction` with a `tip`; please switch to `sendTransaction` with a `tip`.
 
-| Endpoint | How to pass the tip |
-| -------- | ------------------- |
-| `/iris` (JSON-RPC) | 4th param of `sendTransaction` |
-| `/iris2` ([plain text](send-in-plain-text.md)) | `&method=sendTransaction&tip=1000000` URI param |
-| `/irisb` ([binary](send-in-binary.md)) | `&method=sendTransaction&tip=1000000` URI param |
-| [QUIC](quic-transaction-submission.md) | Send to the credit QUIC listener (`:6000`, not the standard `:7000`). Each frame is the tip as an 8-byte little-endian `u64` followed by the serialized transaction. Fire-and-forget: rejected frames are dropped |
+| Endpoint                                       | How to pass the tip                                                                                                                                                                                               |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/iris` (JSON-RPC)                             | 4th param of `sendTransaction`                                                                                                                                                                                    |
+| `/iris2` ([plain text](send-in-plain-text.md)) | `&method=sendTransaction&tip=1000000` URI param                                                                                                                                                                   |
+| `/irisb` ([binary](send-in-binary.md))         | `&method=sendTransaction&tip=1000000` URI param                                                                                                                                                                   |
+| [QUIC](quic-transaction-submission.md)         | Send to the credit QUIC listener (`:6000`, not the standard `:7000`). Each frame is the tip as an 8-byte little-endian `u64` followed by the serialized transaction. Fire-and-forget: rejected frames are dropped |
 
-Example Request JSON :&#x20;
+Example Request JSON :
 
 ```json
 {
@@ -215,11 +215,11 @@ client.send_transaction(&frame).await?;
 
 Credit errors (JSON-RPC returns `Invalid Request: <reason>`, `/iris2` and `/irisb` return `400` with `{"error": "<reason>"}`):
 
-| Condition | Reason |
-| --------- | ------ |
+| Condition                                                      | Reason                                                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Transaction contains a tip transfer to Astralane's tip wallets | `credit transaction must not embed a tip transfer to the tip account; pass the tip as a param` |
-| Credit balance does not cover the tip | `not enough credit for this tip on this api key (top-up required)` |
-| Tip above your API key's max credit tip | `credit tip <tip> exceeds this api key's max credit tip of <max> lamports` |
+| Credit balance does not cover the tip                          | `not enough credit for this tip on this api key (top-up required)`                             |
+| Tip above your API key's max credit tip                        | `credit tip <tip> exceeds this api key's max credit tip of <max> lamports`                     |
 
 ***
 
@@ -227,7 +227,7 @@ Credit errors (JSON-RPC returns `Invalid Request: <reason>`, `/iris2` and `/iris
 
 If your operation depends on atomic txn execution then use our sendBundle endpoint to send atomically executing transactions.
 
-Send up to **4 transactions** in a single atomic bundle. These transactions are executed **sequentially** , ensuring precision and reliability. If any transaction fails, the entire bundle is reverted - guaranteeing consistency and eliminating partial failures.&#x20;
+Send up to **4 transactions** in a single atomic bundle. These transactions are executed **sequentially** , ensuring precision and reliability. If any transaction fails, the entire bundle is reverted - guaranteeing consistency and eliminating partial failures.
 
 {% hint style="info" %}
 Please note you can also send upto **5 transactions** in a bundle if you include a SOL transfer to one of the [Jito tip wallets](https://docs.jito.wtf/lowlatencytxnsend/#gettipaccounts) in one of your txns in the bundle. The Jito tip transfer is directly used for prioritizing your txn during the scheduling window.
@@ -242,7 +242,7 @@ Please use `sendBundle` only when you need atomic execution of multiple transact
 
 <table><thead><tr><th width="148.12890625">Parameter</th><th width="76.72265625">Type</th><th>Description</th></tr></thead><tbody><tr><td><pre><code>revertProtection
 </code></pre></td><td>Boolean</td><td>Optional, If a bundle only has 1 txn with this parameter as <code>false</code>, then it will also sent via <code>sentTransaction</code> pipeline. Default is <code>false</code> When enabled doesnt send txns via normal TPU pathway and only uses private bundle pathways</td></tr><tr><td><pre><code>mevProtectV2
-</code></pre></td><td>Boolean</td><td>Optional, see <a href="#mev-protect-v2">mev protect v2</a>. A bundle is only sent via block engines, so on a bundle it applies the same protections as <code>mevProtect</code>. A single txn bundle without <code>revertProtection</code> is treated as a transaction and takes one path. Default is <code>false</code></td></tr></tbody></table>
+</code></pre></td><td>Boolean</td><td>Optional, see <a href="./#mev-protect-v2">mev protect v2</a>. A bundle is only sent via block engines, so on a bundle it applies the same protections as <code>mevProtect</code>. A single txn bundle without <code>revertProtection</code> is treated as a transaction and takes one path. Default is <code>false</code></td></tr></tbody></table>
 
 {% tabs %}
 {% tab title="Rust" %}
@@ -423,7 +423,7 @@ For further explanation please refer Rust docs on step by step details on whats 
 
 **Response:**
 
-List of signatures for your transaction&#x20;
+List of signatures for your transaction
 
 ```json
 {
@@ -439,24 +439,24 @@ List of signatures for your transaction&#x20;
 NOTE: MAX\_TRANSACTIONS\_IN\_BUNDLE = 5
 {% endhint %}
 
-_For enhanced MEV Protection on bundles use any valid Solana public key starting with `jitodontfront` and `dontbund1e`. Txns containing these instruction will be rejected by Jito/Harmonic block engines unless its at index zero._&#x20;
+_For enhanced MEV Protection on bundles use any valid Solana public key starting with `jitodontfront` and `dontbund1e`. Txns containing these instruction will be rejected by Jito/Harmonic block engines unless its at index zero._
 
-_Read more about it here:_ [_Jito_](https://docs.jito.wtf/lowlatencytxnsend/#sandwich-mitigation)_,_ [_Harmonic_](https://docs.harmonic.gg/searchers/bundle-control-accounts)&#x20;
+_Read more about it here:_ [_Jito_](https://docs.jito.wtf/lowlatencytxnsend/#sandwich-mitigation)_,_ [_Harmonic_](https://docs.harmonic.gg/searchers/bundle-control-accounts)
 
 ### Credit tip for bundles
 
-`sendBundle` also accepts a [credit tip](#credit-tip): pass a `tip` (in lamports) and it is paid from your API key's credit balance instead of an in-txn tip. The same balance and max-tip rules apply.
+`sendBundle` also accepts a [credit tip](./#credit-tip): pass a `tip` (in lamports) and it is paid from your API key's credit balance instead of an in-txn tip. The same balance and max-tip rules apply.
 
 * The tip covers the whole bundle and is charged once, only if the bundle lands successfully.
 * No transaction in the bundle may contain a transfer to Astralane's tip wallets. A transfer to a Jito tip wallet is allowed.
 * Up to **4 transactions**, since one slot is reserved for our tip transaction. Up to **5 transactions** if the bundle includes a SOL transfer to one of the [Jito tip wallets](https://docs.jito.wtf/lowlatencytxnsend/#gettipaccounts).
 
-| Endpoint | How to pass the tip |
-| -------- | ------------------- |
-| `/iris` (JSON-RPC) | 3rd param of `sendBundle`, after the bundle configuration |
+| Endpoint                               | How to pass the tip                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/iris` (JSON-RPC)                     | 3rd param of `sendBundle`, after the bundle configuration                                                                                                                       |
 | `/irisb` ([binary](send-in-binary.md)) | `&method=sendBundle&tip=1000000` URI param, with `&revert-protection=true` optional. The body uses the same length-prefixed format as [sendBatch](send-in-binary.md#send-batch) |
 
-Example Request JSON :&#x20;
+Example Request JSON :
 
 ```json
 {
@@ -479,18 +479,18 @@ curl --location 'https://lim.gateway.astralane.io/irisb?api-key=APIKEY&method=se
 --data-binary @bundle.bin
 ```
 
-Credit bundle errors, in addition to the [credit tip errors](#credit-tip):
+Credit bundle errors, in addition to the [credit tip errors](./#credit-tip):
 
-| Condition | Reason |
-| --------- | ------ |
-| A transaction contains a tip transfer to Astralane's tip wallets | ``a bundle with a `tip` param must not embed a tip transfer to the tip account`` |
-| More than 4 transactions without a Jito tip | `bundle must contain at most 4 transactions; one slot is reserved for the tip transaction` |
+| Condition                                                        | Reason                                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| A transaction contains a tip transfer to Astralane's tip wallets | ``a bundle with a `tip` param must not embed a tip transfer to the tip account``           |
+| More than 4 transactions without a Jito tip                      | `bundle must contain at most 4 transactions; one slot is reserved for the tip transaction` |
 
 ***
 
 ## sendIdeal
 
-Perfect for snipers!  Due to the segregation in validators as JITO validators and normal ones, traders are often conflicted between spending more on jito tips vs more in priority fees. Durable nonces offer a way to mitigate this issue.
+Perfect for snipers! Due to the segregation in validators as JITO validators and normal ones, traders are often conflicted between spending more on jito tips vs more in priority fees. Durable nonces offer a way to mitigate this issue.
 
 Our sendIdeal RPC method accepts two transactions:
 
@@ -499,9 +499,7 @@ Our sendIdeal RPC method accepts two transactions:
 
 We route them through our advanced **SWQoS and bundling pipelines**. Using **durable nonces**, once one transaction lands, the other is automatically canceled—ensuring optimal efficiency and cost savings.\
 \
-if you don't want to manage the durable nonce accounts on your own we also provide a managed service for this, We create a nonce account for each api-key you use and you can query them using our **getNonce** rpc call. Follow the below integration steps for best utilization of this feature:&#x20;
-
-
+if you don't want to manage the durable nonce accounts on your own we also provide a managed service for this, We create a nonce account for each api-key you use and you can query them using our **getNonce** rpc call. Follow the below integration steps for best utilization of this feature:
 
 {% tabs %}
 {% tab title="Rust" %}
@@ -775,7 +773,7 @@ The latency performance for your transactions will depend on current network dyn
 
 Submits a batch of serialized transactions for processing. Returns the transaction signatures upon successful submission.
 
-> Note :&#x20;
+> Note :
 >
 > Only available on request
 
@@ -789,7 +787,7 @@ Submits a batch of serialized transactions for processing. Returns the transacti
 
 **Configuration Object**
 
-<table><thead><tr><th width="119">Field</th><th width="102">Type</th><th width="107">Default</th><th>Description</th></tr></thead><tbody><tr><td><code>mevProtect</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables MEV protection for all transactions in the batch.</td></tr><tr><td><code>mevProtectV2</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables <a href="#mev-protect-v2">MEV protection v2</a> for all transactions in the batch.</td></tr></tbody></table>
+<table><thead><tr><th width="119">Field</th><th width="102">Type</th><th width="107">Default</th><th>Description</th></tr></thead><tbody><tr><td><code>mevProtect</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables MEV protection for all transactions in the batch.</td></tr><tr><td><code>mevProtectV2</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, enables <a href="./#mev-protect-v2">MEV protection v2</a> for all transactions in the batch.</td></tr></tbody></table>
 
 ### Response
 
