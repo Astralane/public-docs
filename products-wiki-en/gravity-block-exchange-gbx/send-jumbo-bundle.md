@@ -30,7 +30,7 @@ https://fr.gateway.astralane.io/gbx?api-key=YOUR_API_KEY
   * Only plain SOL transfers count.
   * The Bifrost tip account must be in the transaction's static account keys, not loaded from an address lookup table.
   * Transfers to Titan Builder tip accounts do not count towards the 0.1 SOL.
-* The only param is the list of transactions. Target slot, dropping indices and target accounts are only available when [submitting bundles over gRPC](submit-bundles.md).
+* An optional second param, `{"targetSlot": <slot>}`, makes the bundle execute only in that slot. Use an upcoming GBX leader slot (see [Finding GBX leaders](submit-bundles.md#finding-gbx-leaders)): if that slot's leader is not a GBX leader, the bundle is not sent. Dropping indices and target accounts are only available when [submitting bundles over gRPC](submit-bundles.md).
 
 ### GBX builder tip accounts
 
@@ -75,6 +75,22 @@ curl --location 'https://fr.gateway.astralane.io/gbx?api-key=YOUR_API_KEY' \
 }'
 ```
 
+With a target slot:
+
+```shellscript
+curl --location 'https://fr.gateway.astralane.io/gbx?api-key=YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "sendJumboBundle",
+  "params": [
+    ["base64_encoded_txn1", "base64_encoded_txn2", "base64_encoded_txn3"],
+    {"targetSlot": 123456789}
+  ]
+}'
+```
+
 ### Response
 
 The signatures of the bundle's transactions, in order.
@@ -100,3 +116,6 @@ Returned as `Invalid Request: <reason>`:
 | More than 10 transactions | `bundle must contain at most 10 transactions` |
 | No tip of at least 1,000 lamports to a GBX builder tip account | `min tip not paid for any asset` |
 | Bundle already submitted | `duplicate bundle` |
+| `targetSlot` already passed | `targetSlot [N] is before the current slot [M]` |
+
+An unknown field in the second param (anything other than `targetSlot`) is returned as an `Invalid params` error naming the field.
